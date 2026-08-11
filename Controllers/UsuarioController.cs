@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SistemaUsuariosAPI.Models;
 using SistemaUsuariosAPI.Services;
@@ -11,14 +12,17 @@ namespace SistemaUsuariosAPI.Controller
     public class UsuarioController : ControllerBase
     {
         UsuarioService service = new UsuarioService();
+        TokenService tokenService = new TokenService();
 
         [HttpGet]
+        [Authorize]
         public IActionResult ListarUsuarios()
         {
             return Ok(service.ListarTodos());
         }
 
         [HttpPost]
+        
         public IActionResult CadastrarUsuario([FromBody] Usuario usuario)
         {
             string resultado = service.Cadastrar(usuario);
@@ -30,6 +34,7 @@ namespace SistemaUsuariosAPI.Controller
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public IActionResult RemoverUsuario(int id)
         {
             service.Remover(id);
@@ -37,20 +42,29 @@ namespace SistemaUsuariosAPI.Controller
         }
 
         [HttpPost("login")]
-        public IActionResult FazerLogin([FromBody] Usuario usuario)
+        public IActionResult FazerLogin([FromBody] LoginRequest request)
         {
-            bool loginOk = service.Login(usuario.Nome, usuario.Senha);
-            if(loginOk)
-                return Ok("Bem-vindo" + usuario.Nome);
+            bool loginOk = service.Login(request.Nome, request.Senha);
+
+            if (loginOk)
+            {
+                var usuario = new Usuario{Nome = request.Nome, Senha = request.Senha};
+                string token = tokenService.GerarToken(usuario);
+                return Ok(new{mensagem = "Bem-vindo" + usuario.Nome, token = token});
+            }
+        
 
                 return Unauthorized("Nome ou senha inválidos");
+
+
         }
 
-        [HttpPut]
+        [HttpPut("id")]
+        [Authorize]
         public IActionResult AlterarSenha(int id,[FromBody] Usuario usuario)
         {
             service.AlterarSenha(id, usuario.Senha);
-            return Ok("Senha Alterada");
+            return Ok("Senha alterada");
         }
         
     }
