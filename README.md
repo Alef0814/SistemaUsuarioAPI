@@ -19,3 +19,8 @@ API REST de gerenciamento de usuários desenvolvida com C# e SQL Server.
 - Services → regras de negócio
 - Repositories → acesso ao banco
 - Models → classes
+
+- ## Segurança
+- Autenticação JWT
+- Rotas protegidas com Bearer Token
+- Token com expiração de 1 hora
